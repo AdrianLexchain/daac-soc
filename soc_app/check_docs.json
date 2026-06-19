@@ -1,0 +1,1 @@
+{"size":1,"sort":[{"timestamp":{"order":"desc"}}],"query":{"bool":{"must":[{"range":{"timestamp":{"gte":"now-24h"}}},{"range":{"rule.level":{"gte":7}}}]}},"_source":["data.srcip","agent.ip","rule.description"]}

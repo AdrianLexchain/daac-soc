@@ -1,0 +1,58 @@
+{
+  "directives": [
+    {
+      "name": "Active Directory Brute Force Attack",
+      "kingdom": "Delivery & Attack",
+      "category": "Brute Force",
+      "id": 4,
+      "priority": 4,
+      "rules": [
+        {
+          "name": "Multiple Failed Logons from Single Source",
+          "type": "PluginRule",
+          "stage": 1,
+          "plugin_id": 5003,
+          "plugin_sid": [1],
+          "occurrence": 5,
+          "from": "ANY",
+          "to": "HOME_NET",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 3,
+          "timeout": 0
+        },
+        {
+          "name": "Account Lockout After Brute Force",
+          "type": "PluginRule",
+          "stage": 2,
+          "plugin_id": 5003,
+          "plugin_sid": [2],
+          "occurrence": 1,
+          "from": ":1",
+          "to": "HOME_NET",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 8,
+          "timeout": 600
+        },
+        {
+          "name": "Successful Logon After Lockout",
+          "type": "PluginRule",
+          "stage": 3,
+          "plugin_id": 5003,
+          "plugin_sid": [4],
+          "occurrence": 1,
+          "from": ":1",
+          "to": ":2",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 10,
+          "timeout": 3600
+        }
+      ]
+    }
+  ]
+}

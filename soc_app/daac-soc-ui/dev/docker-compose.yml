@@ -1,0 +1,152 @@
+version: '3.8'
+
+services:
+  # --- Core Infrastructure ---
+  opensearch:
+    image: opensearchproject/opensearch:2.14.0
+    container_name: dev-opensearch
+    environment:
+      - discovery.type=single-node
+      - plugins.security.disabled=true
+      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+    ports:
+      - "9200:9200"
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - siemnet
+
+  redis:
+    image: redis:7-alpine
+    container_name: dev-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - siemnet
+
+  # --- DSIEM Correlation Engine ---
+  dsiem:
+    build:
+      context: ../../../pro-engine
+      dockerfile: Dockerfile.dsiem
+    container_name: dsiem
+    ports:
+      - "8080:8080"
+    environment:
+      - ES_ADDR=http://opensearch:9200
+      - ES_USER=admin
+      - ES_PASS=
+      - DSIEM_WEB_ESURL=http://localhost:9200
+      - DSIEM_WEB_KBNURL=http://localhost:5601
+    volumes:
+      - dsiem-logs:/dsiem/logs
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    networks:
+      - siemnet
+
+  # --- Filebeat: Ship DSIEM alarm logs → Logstash ---
+  dsiem-filebeat:
+    image: docker.elastic.co/beats/filebeat:7.17.18
+    container_name: dsiem-filebeat
+    user: root
+    volumes:
+      - dsiem-logs:/var/log/dsiem:ro
+      - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+    depends_on:
+      - dsiem
+    networks:
+      - siemnet
+
+  # --- Logstash: Receive alarms from Filebeat → OpenSearch ---
+  logstash:
+    image: docker.elastic.co/logstash/logstash:7.17.18
+    container_name: logstash
+    ports:
+      - "5044:5044"
+    environment:
+      - XPACK_MONITORING_ENABLED=false
+      - ES_HOSTS=http://opensearch:9200
+    volumes:
+      - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    networks:
+      - siemnet
+
+  # --- pro-engine: Alert enrichment + DSIEM forwarding ---
+  pro-engine:
+    build:
+      context: ../../../pro-engine
+      dockerfile: Dockerfile
+    container_name: pro-engine
+    ports:
+      - "8081:8081"
+    environment:
+      - REDIS_ADDR=redis:6379
+      - OPENSEARCH_ADDR=http://opensearch:9200
+      - OPENSEARCH_USER=admin
+      - OPENSEARCH_PASS=
+      - DSIEM_ADDR=http://dsiem:8080
+    depends_on:
+      opensearch:
+        condition: service_healthy
+      - dsiem
+      - redis
+    networks:
+      - siemnet
+
+volumes:
+  opensearch-data:
+  dsiem-logs:
+
+networks:
+  siemnet:
+    driver: bridge
+version: '3.8'
+
+services:
+  opensearch:
+    image: opensearchproject/opensearch:2.14.0
+    container_name: dev-opensearch
+    environment:
+      - discovery.type=single-node
+      - plugins.security.disabled=true
+      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+    ports:
+      - "9200:9200"
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: dev-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  opensearch-data:

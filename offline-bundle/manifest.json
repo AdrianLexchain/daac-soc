@@ -1,0 +1,12 @@
+{
+    "images":  [
+                   "node-20-alpine.tar",
+                   "debian-bookworm-slim.tar"
+               ],
+    "created":  "2026-06-19 16:05:07",
+    "bundles":  [
+                    "pro-engine-deploy.tar.gz",
+                    "daac-soc-ui-deploy.tar.gz"
+                ],
+    "note":  "Load images with: docker load -i \u003cfile.tar\u003e on Ubuntu server"
+}

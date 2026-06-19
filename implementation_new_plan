@@ -1,0 +1,68 @@
+# Master Implementation Plan — SOC Platform "Pro" Rebuild
+
+This plan covers the grass-roots migration from the prototype JS engine to a production-grade DSIEM (Go) stack with a modern React/TypeScript frontend.
+
+## 1. Vision & Goals
+- **Outcome**: A professional SIEM that identifies "threats," not just "logs."
+- **Stack**: DSIEM (Go Engine) + Identity Sidecar (Go) + React 18 (Frontend).
+- **Architecture**: Modular, stateful, and directive-driven.
+
+## 2. Technical Layers
+
+### Layer 1: Data Normalization (The Gateway)
+- **Input**: Wazuh Alerts via OpenSearch.
+- **Normalization**: Standardize fields across FortiGate, AD, CheckPoint, and Exchange (OWA/PowerShell).
+- **Enrichment**: Pre-stamp logs with User Identity mapping fetched from Redis.
+
+### Layer 2: Correlation Engine (The Brain)
+- **Technology**: Official DSIEM binary (v0.34.0).
+- **Rules**: Migration of hardcoded JS logic to JSON-based Directives.
+- **Output**: Risk-adjusted Alarms indexed back into `siem_alarms-*`.
+
+### Layer 3: Feature Management (The UI)
+- **State**: TanStack Query + Zustand.
+- **Design**: "Evidence Flow" vertical timeline.
+- **Feature**: Entity-Pivot investigation (User, IP, Host).
+
+---
+
+## 3. Phase-by-Phase Roadmap
+
+### Phase 0: Infrastructure & Core Engine
+- Acquire DSIEM binaries + Dockerize.
+- Build the **Go Identity Enrichment Sidecar** (Bridge to Redis).
+- Verify the "Log Pipeline" (Wazuh -> Sidecar -> DSIEM -> OpenSearch).
+
+### Phase 1: Security Directives (The Intelligence)
+- Port FortiGate URL/App filter logic.
+- Port AD Authentication Success/Failure logic.
+- Port CheckPoint Network logic.
+- **Quality Check**: All "New" alarms must match historical patterns.
+
+### Phase 2: Frontend Foundation
+- Setup TypeScript + Vite + Design Tokens.
+- Implement the Typed OpenSearch Client.
+- Build UI Atomic components (Badge, Table, Card).
+
+### Phase 3: Page Implementation
+- **Dashboard**: High-level risk overview widgets.
+- **Incident Detail**: The vertical Evidence Flow timeline.
+- **Investigate**: Multi-source log search with semantic highlighting.
+
+### Phase 4: Finalization & Deployment
+- Binary bundling for Air-Gapped transfer.
+- Documentation update (`QUICKSTART.md`).
+- Performance tuning on 10k alerts.
+
+---
+
+## 4. Verification Plan
+
+### Automated
+- `go test` for the Identity Sidecar.
+- `tsc --noEmit` for Frontend type safety.
+- `dsiem-plugin-creator` verification for index patterns.
+
+### Manual
+- Trigger a dummy "AnyDesk" alert and verify the title appears as: "Remote Access Attempt: {User} on {IP}".
+- Verify "Closed" incidents disappear from the Active Feed.

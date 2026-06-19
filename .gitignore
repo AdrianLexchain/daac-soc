@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Bundled runtimes (download separately)
+go/
+go.zip
+node.zip
+node_local/
+
+# Offline deploy artifacts (large binaries/tarballs)
+offline-bundle/images/
+offline-bundle/tools/
+offline-bundle/*.tar.gz
+*.tar.gz
+
+# Built Linux binaries (rebuild with go build)
+pro-engine/pro-engine-linux
+pro-engine/dsiem
+deploy_tool/pro-ui-host-linux
+pro-ui-host/pro-ui-host-linux
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs and temp
+*.log
+/tmp/
+deploy_tool/test_*.json
+deploy_tool/test_*.sh
+deploy_tool/backfill_alarm_fields.json

@@ -1,0 +1,30 @@
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+# DSIEM binary
+COPY dsiem /usr/local/bin/dsiem
+RUN chmod +x /usr/local/bin/dsiem
+
+# Config files (kingdom, assets, intel, vuln)
+COPY configs /dsiem/etc
+
+# Directives (must be in DSIEM format)
+COPY directives /dsiem/etc/directives
+
+# Web UI assets
+COPY web/dist /dsiem/web
+
+# Startup script
+COPY scripts/dsiem-start.sh /dsiem-start.sh
+RUN chmod +x /dsiem-start.sh
+
+# DSIEM working directories
+RUN mkdir -p /dsiem/logs /dsiem/alarm
+
+WORKDIR /dsiem
+
+EXPOSE 8080
+
+ENTRYPOINT ["/dsiem-start.sh"]

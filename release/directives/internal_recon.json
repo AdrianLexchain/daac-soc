@@ -1,0 +1,20 @@
+{
+  "name": "Internal Network Reconnaissance",
+  "reliability": 7,
+  "priority": 3,
+  "description": "Detection of rapid scanning behavior where a single source IP attempts to connect to multiple distinct destination IPs.",
+  "rules": [
+    {
+      "name": "Host Discovery / Port Scan",
+      "plugin_id": "generic",
+      "plugin_sid": [ "*" ],
+      "occurrence": 20,
+      "time_interval": 300,
+      "unique_fields": [ "dst_ip" ],
+      "conditions": [
+        { "field": "action", "match": "regex", "value": ".*(blocked|dropped|denied).*" }
+      ]
+    }
+  ],
+  "title_template": "Potential Scan Detected: {src_ip} hitting {occurrence} unique destinations"
+}

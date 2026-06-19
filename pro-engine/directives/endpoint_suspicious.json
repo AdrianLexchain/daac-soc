@@ -1,0 +1,43 @@
+{
+  "directives": [
+    {
+      "name": "Suspicious Endpoint Activity",
+      "kingdom": "System Compromise",
+      "category": "Suspicious Activity",
+      "id": 5,
+      "priority": 3,
+      "rules": [
+        {
+          "name": "Privilege Escalation Attempt",
+          "type": "PluginRule",
+          "stage": 1,
+          "plugin_id": 5003,
+          "plugin_sid": [3],
+          "occurrence": 1,
+          "from": "ANY",
+          "to": "HOME_NET",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 5,
+          "timeout": 0
+        },
+        {
+          "name": "Lateral Movement After Escalation",
+          "type": "PluginRule",
+          "stage": 2,
+          "plugin_id": 5003,
+          "plugin_sid": [4],
+          "occurrence": 1,
+          "from": ":1",
+          "to": "ANY",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 9,
+          "timeout": 1800
+        }
+      ]
+    }
+  ]
+}

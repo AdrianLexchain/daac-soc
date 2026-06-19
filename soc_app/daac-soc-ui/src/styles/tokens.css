@@ -1,0 +1,49 @@
+:root {
+  --bg-base:       #1a1d23;
+  --bg-surface:    #22262e;
+  --bg-elevated:   #2a2f38;
+  --bg-hover:      #333842;
+  --bg-active:     #0d47a11a;
+
+  --brand-primary:   #00a3e0;
+  --brand-secondary: #0076a8;
+  --accent:          #00a3e0;
+
+  --sev-critical: #e53935;
+  --sev-high:     #ff6d00;
+  --sev-medium:   #ffc107;
+  --sev-low:      #4caf50;
+  --sev-info:     #78909c;
+
+  --status-open:          #e53935;
+  --status-investigating: #ffc107;
+  --status-escalated:     #a855f7;
+  --status-closed:        #4caf50;
+  --status-false_positive: #9ca3af;
+
+  --src-fortigate:  #ff6d00;
+  --src-ad:         #42a5f5;
+  --src-windows:    #5c6bc0;
+  --src-exchange:   #ab47bc;
+  --src-linux:      #66bb6a;
+  --src-checkpoint: #26a69a;
+  --src-wazuh:      #78909c;
+
+  --text-primary:   #e8eaed;
+  --text-secondary: #9aa0a6;
+  --text-muted:     #5f6368;
+  --text-link:      #00a3e0;
+
+  --border-default:  #333842;
+  --border-muted:    #2a2f38;
+  --border-emphasis: #00a3e0;
+
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+
+  --nav-height:     56px;
+  --sidebar-width:  220px;
+  --radius-sm:      4px;
+  --radius-md:      6px;
+  --radius-lg:      8px;
+}

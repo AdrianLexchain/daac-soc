@@ -1,0 +1,1 @@
+{"size":0,"query":{"bool":{"must":[{"range":{"timestamp":{"gte":"now-24h"}}},{"range":{"rule.level":{"gte":7}}}]}},"aggs":{"top_ips":{"terms":{"field":"data.srcip","size":10,"execution_hint":"map","shard_size":25}}}}

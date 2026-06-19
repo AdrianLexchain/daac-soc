@@ -1,0 +1,1 @@
+{"size":0,"query":{"range":{"timestamp":{"gte":"now-24h"}}},"aggs":{"by_severity":{"range":{"field":"rule.level","ranges":[{"key":"low","from":1,"to":7},{"key":"medium","from":7,"to":11},{"key":"high","from":11,"to":15},{"key":"critical","from":15}]}}}}

@@ -1,0 +1,30 @@
+{
+  "name": "Unauthorized Remote Access Tool Usage",
+  "reliability": 8,
+  "priority": 4,
+  "description": "Detection of unauthorized remote administration tools (AnyDesk, RustDesk, TeamViewer) attempting to connect to external infrastructure.",
+  "rules": [
+    {
+      "name": "AnyDesk Connection Attempt",
+      "plugin_id": "fortigate",
+      "plugin_sid": [ "100114", "100115" ],
+      "occurrence": 1,
+      "time_interval": 300,
+      "conditions": [
+        { "field": "raw_data.data.url", "match": "regex", "value": ".*anydesk.*" },
+        { "field": "raw_data.data.hostname", "match": "regex", "value": ".*anydesk.*" }
+      ]
+    },
+    {
+      "name": "RustDesk Connection Attempt",
+      "plugin_id": "fortigate",
+      "plugin_sid": [ "100114", "100115" ],
+      "occurrence": 1,
+      "time_interval": 300,
+      "conditions": [
+        { "field": "raw_data.data.url", "match": "regex", "value": ".*rustdesk.*" }
+      ]
+    }
+  ],
+  "title_template": "Remote Access Attempt: {enriched_user} using {rules[0].name} on {src_ip}"
+}

@@ -1,0 +1,63 @@
+{
+  "directives": [
+    {
+      "name": "Internal Network Reconnaissance",
+      "kingdom": "Reconnaissance & Probing",
+      "category": "Network Scan",
+      "id": 2,
+      "priority": 3,
+      "rules": [
+        {
+          "name": "Blocked Connection Attempts",
+          "type": "PluginRule",
+          "stage": 1,
+          "plugin_id": 5001,
+          "plugin_sid": [2],
+          "occurrence": 5,
+          "from": "ANY",
+          "to": "HOME_NET",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 3,
+          "timeout": 0
+        },
+        {
+          "name": "Sustained Port Scan",
+          "type": "PluginRule",
+          "stage": 2,
+          "plugin_id": 5001,
+          "plugin_sid": [2],
+          "occurrence": 20,
+          "from": ":1",
+          "to": "HOME_NET",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 7,
+          "timeout": 300
+        }
+      ]
+    }
+  ]
+}
+{
+  "name": "Internal Network Reconnaissance",
+  "reliability": 7,
+  "priority": 3,
+  "description": "Detection of rapid scanning behavior where a single source IP attempts to connect to multiple distinct destination IPs.",
+  "rules": [
+    {
+      "name": "Host Discovery / Port Scan",
+      "plugin_id": "generic",
+      "plugin_sid": [ "*" ],
+      "occurrence": 20,
+      "time_interval": 300,
+      "unique_fields": [ "dst_ip" ],
+      "conditions": [
+        { "field": "action", "match": "regex", "value": ".*(blocked|dropped|denied).*" }
+      ]
+    }
+  ],
+  "title_template": "Potential Scan Detected: {src_ip} hitting {occurrence} unique destinations"
+}

@@ -1,0 +1,69 @@
+# Master Task List — SOC Rebuild
+
+This is the living document for tracking our progress. Mark items as `[x]` when completed.
+
+## Phase 0: Infrastructure & The "Pro Brain"
+- [ ] **Acquire DSIEM Binaries** (for Linux-x64)
+- [ ] **Build Identity Enrichment Sidecar (Go)**
+    - [ ] Setup Go project structure.
+    - [ ] Implement Redis client for User mapping.
+    - [ ] Implement Redis-backed Message Buffer (Backpressure protection).
+    - [ ] Implement UTC Time Normalization logic.
+    - [ ] Implement "Heartbeat" API for UI health monitoring.
+    - [ ] Implement OpenSearch log fetcher/stamper.
+- [ ] **Docker Configuration**
+    - [ ] Update `docker-compose.yml` to include DSIEM and Sidecar.
+    - [ ] Map persistent volumes for Directives and Alarms.
+- [ ] **Quality Gate**: Sidecar enriches 100 alerts in < 1 second.
+
+## Phase 1: Knowledge Migration (Directives)
+- [ ] **Define Foundation Directives**
+    - [ ] FortiGate: URL Awareness (AnyDesk, TeamViewer).
+    - [ ] FortiGate: High-Volume Block Scanning.
+    - [ ] Active Directory: Brute Force (5+ fails / 10m).
+    - [ ] Microsoft Exchange: OWA Brute Force & Persistence (Forwarding Rules).
+    - [ ] CheckPoint: Threat Prevention triggers.
+- [ ] **Risk Score Tuning**
+    - [ ] Calibrate Reliability (1-10) for all rules.
+    - [ ] Calibrate Priority (1-5) for critical rule types.
+- [ ] **Quality Gate**: Run engine on 1-hour dummy data; verify Title formatting.
+
+## Phase 2: Frontend Foundation
+- [ ] **Project Setup**
+    - [ ] Initialize React + Vite + TypeScript.
+    - [ ] Install dependencies (TanStack, Zustand, Lucide, Axios).
+- [ ] **API Layer**
+    - [ ] Implement `DsiemClient` (Typed responses from `siem_alarms`).
+    - [ ] Implement `IdentityClient` (Pivot searches in `wazuh-alerts`).
+- [ ] **Design System**
+    - [ ] Formalize `tokens.css` (Dark mode prime colors).
+    - [ ] Build `Badge`, `StatusPill`, and `EntityPill` components.
+
+## Phase 3: Page Implementation
+- [ ] **Dashboard V2**
+    - [ ] Risk-Sorted Incident Feed.
+    - [ ] Severity Breakdown (Donut/Bar charts).
+    - [ ] Real-time refresh indicator.
+- [ ] **Incident Detail V2**
+    - [ ] Vertical "Evidence Flow" Timeline.
+    - [ ] One-click Side Drawer for Raw JSON.
+    - [ ] Action Bar (Close, In-Progress, Suppress).
+- [ ] **Investigation V2**
+    - [ ] Global Entity Search (Ctrl+K).
+    - [ ] Time-series activity graph for Users/IPs.
+- [ ] **Quality Gate**: 100% of "Active" incidents show the vertical timeline correctly.
+
+## Phase 4: Bundling & Air-Gapped Deployment
+- [ ] **Bundle Preparation**
+    - [ ] Run production Vite build.
+    - [ ] Package Go binaries for target arch.
+    - [ ] Export Docker images (if registry and image transfer available).
+- [ ] **Documentation**
+    - [ ] Create `QUICKSTART.md` for analysts.
+    - [ ] Create `MAINTENANCE.md` for engine rule updates.
+
+## Final Verification Checklist
+- [ ] All alarms include a mapped User Name (if available in Redis).
+- [ ] Incident list refreshes without whole-page flicker.
+- [ ] Closing an incident in one view updates all others (Shared State).
+- [ ] System handles 5,000 alerts with < 10% CPU usage.

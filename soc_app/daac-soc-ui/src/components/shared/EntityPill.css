@@ -1,0 +1,10 @@
+.entity-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 20px; border: 1px solid transparent;
+  font-size: 11px; font-weight: 600; font-family: var(--font-sans);
+  cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.entity-pill:hover { opacity: 0.85; transform: translateY(-1px); }
+.entity-pill.entity-ip   { background: #79c0ff20; color: var(--src-ad); border-color: #79c0ff30; }
+.entity-pill.entity-user { background: #ffa65720; color: var(--sev-medium); border-color: #ffa65730; }
+.entity-pill.entity-host { background: #3fb95020; color: var(--sev-low); border-color: #3fb95030; }

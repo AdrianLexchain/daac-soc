@@ -1,0 +1,30 @@
+# Filebeat configuration for shipping DSIEM alarm logs to Logstash
+# Based on official DSIEM filebeat config
+
+filebeat.inputs:
+  # Alarm event data (individual correlation events)
+  - type: log
+    paths:
+      - /var/log/dsiem/siem_alarm_events.json
+    fields_under_root: true
+    fields:
+      application: siem
+      siem_data_type: alarm_events
+    tail_files: true
+    json.keys_under_root: true
+    json.overwrite_keys: true
+
+  # Alarm status/risk updates
+  - type: log
+    paths:
+      - /var/log/dsiem/siem_alarms.json
+    fields_under_root: true
+    fields:
+      application: siem
+      siem_data_type: alarms
+    tail_files: true
+    json.keys_under_root: true
+    json.overwrite_keys: true
+
+output.logstash:
+  hosts: ["logstash:5044"]

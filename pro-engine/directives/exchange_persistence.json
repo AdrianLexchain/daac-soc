@@ -1,0 +1,43 @@
+{
+  "directives": [
+    {
+      "name": "Exchange Persistence & Data Exfiltration",
+      "kingdom": "Exploitation & Installation",
+      "category": "Malware",
+      "id": 1,
+      "priority": 5,
+      "rules": [
+        {
+          "name": "Mail Forwarding Rule Created",
+          "type": "PluginRule",
+          "stage": 1,
+          "plugin_id": 5002,
+          "plugin_sid": [2],
+          "occurrence": 1,
+          "from": "ANY",
+          "to": "ANY",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 5,
+          "timeout": 0
+        },
+        {
+          "name": "Mailbox Export Request",
+          "type": "PluginRule",
+          "stage": 2,
+          "plugin_id": 5002,
+          "plugin_sid": [1],
+          "occurrence": 1,
+          "from": "ANY",
+          "to": ":1",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 10,
+          "timeout": 3600
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "assets": [
+    {
+      "name": "Wazuh Manager",
+      "cidr": "10.200.131.63/32",
+      "value": 5
+    },
+    {
+      "name": "FortiGate Firewall",
+      "cidr": "192.168.200.25/32",
+      "value": 5
+    },
+    {
+      "name": "CheckPoint Firewall",
+      "cidr": "192.168.200.100/32",
+      "value": 5
+    },
+    {
+      "name": "Exchange Server",
+      "cidr": "192.168.200.0/24",
+      "value": 4
+    },
+    {
+      "name": "Domain Controllers",
+      "cidr": "192.168.200.0/24",
+      "value": 5
+    },
+    {
+      "name": "Internal Network",
+      "cidr": "192.168.0.0/16",
+      "value": 3
+    },
+    {
+      "name": "10.x Network",
+      "cidr": "10.0.0.0/8",
+      "value": 2
+    },
+    {
+      "name": "172.16 Network",
+      "cidr": "172.16.0.0/12",
+      "value": 2
+    }
+  ]
+}

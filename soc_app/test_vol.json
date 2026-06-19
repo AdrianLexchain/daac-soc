@@ -1,0 +1,1 @@
+{"size":0,"query":{"bool":{"must":[{"range":{"timestamp":{"gte":"now-24h"}}},{"range":{"rule.level":{"gte":7}}}]}},"aggs":{"over_time":{"date_histogram":{"field":"timestamp","calendar_interval":"1h","min_doc_count":0},"aggs":{"by_level":{"range":{"field":"rule.level","ranges":[{"key":"medium","from":7,"to":11},{"key":"high","from":11,"to":15},{"key":"critical","from":15}]}}}}}}

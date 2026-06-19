@@ -1,0 +1,43 @@
+{
+  "directives": [
+    {
+      "name": "Unauthorized Remote Access Tool Usage",
+      "kingdom": "Delivery & Attack",
+      "category": "Remote Access Tool",
+      "id": 3,
+      "priority": 4,
+      "rules": [
+        {
+          "name": "AnyDesk Connection Attempt",
+          "type": "PluginRule",
+          "stage": 1,
+          "plugin_id": 5001,
+          "plugin_sid": [3],
+          "occurrence": 1,
+          "from": "HOME_NET",
+          "to": "ANY",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 5,
+          "timeout": 0
+        },
+        {
+          "name": "Repeated Remote Access Attempts",
+          "type": "PluginRule",
+          "stage": 2,
+          "plugin_id": 5001,
+          "plugin_sid": [3],
+          "occurrence": 3,
+          "from": ":1",
+          "to": "ANY",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 9,
+          "timeout": 300
+        }
+      ]
+    }
+  ]
+}

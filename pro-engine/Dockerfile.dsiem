@@ -1,0 +1,27 @@
+FROM debian:bookworm-slim
+
+# Binary must live in /dsiem/ — DSIEM resolves ./configs relative to executable folder
+COPY dsiem /dsiem/dsiem
+RUN chmod +x /dsiem/dsiem
+
+COPY configs /dsiem/configs
+RUN rm -rf /dsiem/configs/filebeat /dsiem/configs/logstash && \
+    rm -f /dsiem/configs/assets.json /dsiem/configs/assets_testing.json && \
+    rm -f /dsiem/configs/directives_dsiem-backend-*.json
+COPY directives /dsiem/configs/directives-src
+RUN if [ -d /dsiem/configs/directives-src ]; then \
+      for f in /dsiem/configs/directives-src/*.json; do \
+        [ -f "$f" ] || continue; \
+        cp "$f" "/dsiem/configs/directives_$(basename "$f")"; \
+      done; \
+      rm -rf /dsiem/configs/directives-src; \
+    fi
+
+COPY web/dist /dsiem/web/dist
+COPY scripts/dsiem-start.sh /dsiem-start.sh
+RUN chmod +x /dsiem-start.sh
+RUN mkdir -p /dsiem/logs /dsiem/alarm
+
+WORKDIR /dsiem
+EXPOSE 8080
+ENTRYPOINT ["/dsiem-start.sh"]
