@@ -41,32 +41,3 @@
     }
   ]
 }
-{
-  "name": "Exchange Persistence & Data Exfiltration",
-  "reliability": 10,
-  "priority": 5,
-  "description": "High-confidence detection of malicious persistence (mail forwarding) or exfiltration (mailbox export) on the Exchange server.",
-  "rules": [
-    {
-      "name": "Hidden Mail Forwarding Rule Created",
-      "plugin_id": "exchange",
-      "plugin_sid": [ "100150" ],
-      "occurrence": 1,
-      "time_interval": 60,
-      "conditions": [
-        { "field": "raw_data.data.win.eventdata.Message", "match": "regex", "value": ".*Set-Mailbox.*ForwardingSmtpAddress.*" }
-      ]
-    },
-    {
-      "name": "Mailbox Export Request",
-      "plugin_id": "exchange",
-      "plugin_sid": [ "100151" ],
-      "occurrence": 1,
-      "time_interval": 60,
-      "conditions": [
-        { "field": "raw_data.data.win.eventdata.Message", "match": "regex", "value": ".*New-MailboxExportRequest.*" }
-      ]
-    }
-  ],
-  "title_template": "CRITICAL: {rules[0].name} detected on {host} for user {user}"
-}

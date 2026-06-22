@@ -266,7 +266,7 @@ export default function EntityInvestigation() {
                     return (
                       <tr key={alarm._id} className="clickable" onClick={() => navigate(`/incident/${as.alarm_id}`)}>
                         <td><SeverityBadge level={riskLevel} /></td>
-                        <td style={{ fontWeight: 500 }}>{as.name}</td>
+                        <td style={{ fontWeight: 500 }}>{as.title || as.name}</td>
                         <td style={{ fontSize: 11 }}>{as.kingdom}</td>
                         <td>{stagesDone}/{(as.rules || []).length}</td>
                         <td><StatusPill incidentId={as.alarm_id} currentStatus={as.status || 'open'} /></td>

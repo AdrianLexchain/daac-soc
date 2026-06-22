@@ -370,7 +370,7 @@ export default function Investigate() {
                       <tr key={hit._id} onClick={() => navigate(`/incident/${encodeURIComponent(id)}`)}>
                         <td>{alarm.risk ?? '—'} ({alarm.risk_class || '—'})</td>
                         <td style={{ fontWeight: 500 }}>
-                          {alarm.name || id}
+                          {alarm.title || alarm.name || id}
                         </td>
                         <td>{alarm.kingdom || '—'}</td>
                         <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>

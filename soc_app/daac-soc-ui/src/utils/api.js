@@ -14,9 +14,20 @@ async function getDocument(index, id) {
   const res = await fetch(`${BASE}/${index}/_search`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query: { ids: { values: [id] } }, size: 1 })
+    body: JSON.stringify({
+      query: {
+        bool: {
+          should: [
+            { ids: { values: [id] } },
+            { term: { 'alarm_id.keyword': id } }
+          ],
+          minimum_should_match: 1
+        }
+      },
+      size: 1
+    })
   })
-  if (!res.ok) throw new Error(`Not found: ${id}`)
+  if (!res.ok) return null
   const data = await res.json()
   return data.hits?.hits?.[0] || null
 }

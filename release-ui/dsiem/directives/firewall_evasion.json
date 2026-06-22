@@ -1,0 +1,43 @@
+{
+  "directives": [
+    {
+      "name": "Firewall Evasion Attempt",
+      "kingdom": "Reconnaissance & Probing",
+      "category": "Policy Violation",
+      "id": 9,
+      "priority": 3,
+      "rules": [
+        {
+          "name": "Proxy Evasion or Firewall Bypass",
+          "type": "PluginRule",
+          "stage": 1,
+          "plugin_id": 5001,
+          "plugin_sid": [8],
+          "occurrence": 1,
+          "from": "ANY",
+          "to": "ANY",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 5,
+          "timeout": 0
+        },
+        {
+          "name": "Repeated Evasion from Same Host",
+          "type": "PluginRule",
+          "stage": 2,
+          "plugin_id": 5001,
+          "plugin_sid": [8],
+          "occurrence": 3,
+          "from": ":1",
+          "to": "ANY",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 8,
+          "timeout": 600
+        }
+      ]
+    }
+  ]
+}

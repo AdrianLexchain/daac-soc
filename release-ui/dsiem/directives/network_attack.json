@@ -1,0 +1,43 @@
+{
+  "directives": [
+    {
+      "name": "Network Attack Detected",
+      "kingdom": "Exploitation & Installation",
+      "category": "Network Exploit",
+      "id": 7,
+      "priority": 5,
+      "rules": [
+        {
+          "name": "IPS Attack Signature Triggered",
+          "type": "PluginRule",
+          "stage": 1,
+          "plugin_id": 5001,
+          "plugin_sid": [4],
+          "occurrence": 1,
+          "from": "ANY",
+          "to": "ANY",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 6,
+          "timeout": 0
+        },
+        {
+          "name": "Repeated Attack from Same Source",
+          "type": "PluginRule",
+          "stage": 2,
+          "plugin_id": 5001,
+          "plugin_sid": [4],
+          "occurrence": 3,
+          "from": ":1",
+          "to": "ANY",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 9,
+          "timeout": 600
+        }
+      ]
+    }
+  ]
+}

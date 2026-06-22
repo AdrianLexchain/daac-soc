@@ -82,6 +82,7 @@ type SiemEvent struct {
 	Category     string `json:"category"`
 	Domain       string `json:"domain"`
 	URL          string `json:"url,omitempty"`
+	WinEventID   string `json:"win_event_id,omitempty"`
 	Raw          any    `json:"raw_data"`
 }
 
@@ -119,7 +120,8 @@ var pluginIDMap = map[string]int{
 	"generic":   5004,
 }
 
-// assignPluginIDs sets plugin_id and plugin_sid on the event based on source type and rule characteristics.
+// assignPluginIDs sets plugin_id and plugin_sid on the event based on source type,
+// Wazuh rule IDs, and Windows Event IDs for precise directive matching.
 func assignPluginIDs(event *SiemEvent) (pluginID, pluginSID int) {
 	// Plugin ID from source type
 	pluginID, ok := pluginIDMap[event.Source]
@@ -127,54 +129,170 @@ func assignPluginIDs(event *SiemEvent) (pluginID, pluginSID int) {
 		pluginID = 5004 // generic fallback
 	}
 
-	// Plugin SID based on rule level ranges and action keywords
-	actionLower := strings.ToLower(event.Action)
 	titleLower := strings.ToLower(event.Title)
+	urlLower := strings.ToLower(event.URL)
+	actionLower := strings.ToLower(event.Action)
 	subtypeLower := strings.ToLower(event.SubType)
-	switch {
-	// Fortigate SIDs (Wazuh uses action=blocked, not deny)
-	case event.Source == "fortigate" && (subtypeLower == "webfilter" || strings.Contains(titleLower, "webfilter") || strings.Contains(titleLower, "url blocked")):
-		pluginSID = 3 // webfilter
-	case event.Source == "fortigate" && (strings.Contains(actionLower, "deny") || strings.Contains(actionLower, "block")):
-		pluginSID = 2 // blocked
-	case event.Source == "fortigate" && strings.Contains(actionLower, "accept"):
-		pluginSID = 1 // allowed
-	case event.Source == "fortigate" && strings.Contains(actionLower, "ips"):
-		pluginSID = 4 // ips
-	case event.Source == "fortigate" && strings.Contains(actionLower, "virus"):
-		pluginSID = 5 // virus
 
-	// Exchange SIDs
-	case event.Source == "exchange" && (strings.Contains(actionLower, "mailboxexport") || strings.Contains(actionLower, "new-mailboxexportrequest")):
-		pluginSID = 1 // mailbox_export
-	case event.Source == "exchange" && (strings.Contains(actionLower, "forwarding") || strings.Contains(actionLower, "set-mailbox")):
+	switch {
+
+	// ===== FortiGate (plugin_id: 5001) =====
+
+	// SID 3: Remote Access Tool URLs (AnyDesk, TeamViewer, RustDesk, etc.)
+	case event.Source == "fortigate" && isRemoteAccessTool(urlLower, titleLower):
+		pluginSID = 3
+
+	// SID 4: IPS / Network Attack detected
+	case event.Source == "fortigate" && (subtypeLower == "ips" ||
+		strings.Contains(titleLower, "network attack") ||
+		strings.Contains(titleLower, "attack detected")):
+		pluginSID = 4
+
+	// SID 5: Virus / Malware detected
+	case event.Source == "fortigate" && (subtypeLower == "virus" ||
+		strings.Contains(titleLower, "malicious") ||
+		strings.Contains(titleLower, "malware")):
+		pluginSID = 5
+
+	// SID 6: VPN events (login failures, disconnects)
+	case event.Source == "fortigate" && (subtypeLower == "vpn" ||
+		strings.Contains(titleLower, "ssl vpn") ||
+		strings.Contains(titleLower, "vpn user")):
+		pluginSID = 6
+
+	// SID 7: High-traffic anomaly alerts
+	case event.Source == "fortigate" && strings.Contains(titleLower, "high traffic"):
+		pluginSID = 7
+
+	// SID 8: Proxy evasion / firewall bypass attempts
+	case event.Source == "fortigate" && strings.Contains(titleLower, "proxy evasion"):
+		pluginSID = 8
+
+	// SID 2: General blocked/denied (non-webfilter)
+	case event.Source == "fortigate" && (subtypeLower == "app-ctrl" ||
+		strings.Contains(actionLower, "blocked") ||
+		strings.Contains(actionLower, "deny") ||
+		strings.Contains(titleLower, "blocked")):
+		pluginSID = 2
+
+	// SID 1: General allowed
+	case event.Source == "fortigate" && strings.Contains(actionLower, "accept"):
+		pluginSID = 1
+
+	// Default FortiGate webfilter → SID 9 (generic webfilter, non-RAT)
+	case event.Source == "fortigate":
+		pluginSID = 9
+
+	// ===== Windows / AD (plugin_id: 5003) =====
+
+	// Use Windows Event ID for precise classification
+	case (event.Source == "windows" || event.Source == "generic") && event.WinEventID != "":
+		pluginSID = windowsEventIDToSID(event.WinEventID)
+
+	// Fallback: use rule level for high-severity events
+	case (event.Source == "windows" || event.Source == "generic") && event.RuleLevel >= 13:
+		pluginSID = 3 // privilege_escalation
+
+	// Fallback: check title for security keywords
+	case (event.Source == "windows" || event.Source == "generic") &&
+		strings.Contains(titleLower, "lockout"):
+		pluginSID = 2
+	case (event.Source == "windows" || event.Source == "generic") &&
+		strings.Contains(titleLower, "logon"):
+		pluginSID = 4
+
+	// ===== Exchange (plugin_id: 5002) =====
+
+	case event.Source == "exchange" && (strings.Contains(actionLower, "forwarding") ||
+		strings.Contains(actionLower, "set-mailbox")):
 		pluginSID = 2 // forwarding_rule
+	case event.Source == "exchange" && (strings.Contains(actionLower, "mailboxexport") ||
+		strings.Contains(actionLower, "new-mailboxexportrequest")):
+		pluginSID = 1 // mailbox_export
 	case event.Source == "exchange" && strings.Contains(actionLower, "logon"):
 		pluginSID = 3 // login_failure
 
-	// Windows/AD SIDs
-	case (event.Source == "generic" || event.Source == "windows") && event.RuleLevel >= 13:
-		pluginSID = 3 // privilege_escalation (high severity)
-	case (event.Source == "generic" || event.Source == "windows") && strings.Contains(actionLower, "lockout"):
-		pluginSID = 2 // account_lockout
-	case (event.Source == "generic" || event.Source == "windows") && strings.Contains(actionLower, "logon"):
-		pluginSID = 4 // logon
-	case (event.Source == "generic" || event.Source == "windows") && strings.Contains(actionLower, "brute"):
-		pluginSID = 1 // brute_force
-
 	default:
-		pluginSID = 1 // default SID
+		pluginSID = 1
 	}
 
-	// Fallback: use rule level as a rough SID if still 0
 	if pluginSID == 0 {
-		pluginSID = event.RuleLevel
-		if pluginSID == 0 {
-			pluginSID = 1
+		pluginSID = 1
+	}
+	return pluginID, pluginSID
+}
+
+// isRemoteAccessTool checks if a URL/hostname is a known remote access tool.
+func isRemoteAccessTool(url, title string) bool {
+	ratKeywords := []string{
+		"anydesk", "teamviewer", "rustdesk", "ultravnc", "tightvnc",
+		"realvnc", "ammyy", "rdp", "supremo", "aweray", "chrome remote",
+		"logmein", "gotomypc", "splashtop",
+	}
+	for _, kw := range ratKeywords {
+		if strings.Contains(url, kw) || strings.Contains(title, kw) {
+			return true
 		}
 	}
+	return false
+}
 
-	return pluginID, pluginSID
+// windowsEventIDToSID maps Windows Security Event IDs to DSIEM plugin SIDs.
+func windowsEventIDToSID(eventID string) int {
+	switch eventID {
+	// Brute force indicators
+	case "4625": // Failed logon
+		return 1
+	case "4771": // Kerberos pre-auth failure
+		return 1
+
+	// Account lockout
+	case "4740": // Account locked out
+		return 2
+	case "4767": // Account unlocked
+		return 2
+
+	// Privilege escalation / suspicious
+	case "4672": // Special privileges assigned (admin logon)
+		return 3
+	case "4673": // Privileged service called
+		return 3
+	case "4674": // Operation on privileged object
+		return 3
+	case "4720": // User account created
+		return 3
+	case "4732": // Member added to security-enabled local group
+		return 3
+	case "4728": // Member added to security-enabled global group
+		return 3
+
+	// Logon events
+	case "4624": // Successful logon
+		return 4
+	case "4634": // Logoff
+		return 4
+	case "4648": // Logon using explicit credentials
+		return 4
+	case "4778": // RDP session reconnected
+		return 4
+	case "4779": // RDP session disconnected
+		return 4
+
+	// Policy / group changes
+	case "4719": // System audit policy changed
+		return 5
+	case "4739": // Domain policy changed
+		return 5
+
+	// Service changes
+	case "7045": // New service installed
+		return 6
+	case "7040": // Service start type changed
+		return 6
+
+	default:
+		return 1 // generic security event
+	}
 }
 
 func dsiemEventID(event *SiemEvent) string {
@@ -582,6 +700,15 @@ func extractWindowsFields(data map[string]interface{}, event *SiemEvent) {
 	event.SourceIP, _ = eventData["IpAddress"].(string)
 	if event.SourceIP == "" {
 		event.SourceIP, _ = data["srcip"].(string)
+	}
+
+	// Extract Windows Event ID for precise classification
+	if sys != nil {
+		if eid, ok := sys["eventID"].(string); ok {
+			event.WinEventID = eid
+		} else if eidFloat, ok := sys["eventID"].(float64); ok {
+			event.WinEventID = fmt.Sprintf("%d", int(eidFloat))
+		}
 	}
 
 	if msg, ok := eventData["Message"].(string); ok {

@@ -1,0 +1,43 @@
+{
+  "directives": [
+    {
+      "name": "Malicious Website Access",
+      "kingdom": "Delivery & Attack",
+      "category": "Malware",
+      "id": 8,
+      "priority": 4,
+      "rules": [
+        {
+          "name": "Malware/Malicious URL Accessed",
+          "type": "PluginRule",
+          "stage": 1,
+          "plugin_id": 5001,
+          "plugin_sid": [5],
+          "occurrence": 1,
+          "from": "ANY",
+          "to": "ANY",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 6,
+          "timeout": 0
+        },
+        {
+          "name": "Repeated Malicious Site Access",
+          "type": "PluginRule",
+          "stage": 2,
+          "plugin_id": 5001,
+          "plugin_sid": [5],
+          "occurrence": 2,
+          "from": ":1",
+          "to": "ANY",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 9,
+          "timeout": 600
+        }
+      ]
+    }
+  ]
+}

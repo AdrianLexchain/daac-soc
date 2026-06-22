@@ -1,0 +1,43 @@
+{
+  "directives": [
+    {
+      "name": "VPN Brute Force Attempt",
+      "kingdom": "Delivery & Attack",
+      "category": "Brute Force",
+      "id": 6,
+      "priority": 4,
+      "rules": [
+        {
+          "name": "Multiple VPN Login Failures",
+          "type": "PluginRule",
+          "stage": 1,
+          "plugin_id": 5001,
+          "plugin_sid": [6],
+          "occurrence": 3,
+          "from": "ANY",
+          "to": "ANY",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 4,
+          "timeout": 0
+        },
+        {
+          "name": "Sustained VPN Brute Force",
+          "type": "PluginRule",
+          "stage": 2,
+          "plugin_id": 5001,
+          "plugin_sid": [6],
+          "occurrence": 5,
+          "from": ":1",
+          "to": "ANY",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 8,
+          "timeout": 600
+        }
+      ]
+    }
+  ]
+}

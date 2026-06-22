@@ -102,34 +102,26 @@ export default function IncidentDetail() {
     setLoading(true)
     setIsDsiemAlarm(false)
 
-    // Detect DSIEM alarm by ID pattern
-    const isDsiemId = id && (id.startsWith('directive-') || id.includes(':alarm-'))
-
-    if (isDsiemId) {
-      // DSIEM alarm: fetch from siem_alarms-*
-      setIsDsiemAlarm(true)
-      api.getDocument('siem_alarms-*', id)
-        .then(doc => {
+    // Try siem_alarms first (DSIEM), then fall back to wazuh-alerts-* (raw alert)
+    api.getDocument('siem_alarms-*', id)
+      .then(doc => {
+        if (doc) {
+          setIsDsiemAlarm(true)
           setIncident(doc)
           setTimeline([])
           setLoading(false)
-        })
-        .catch(err => {
-          console.warn('DSIEM alarm fetch failed:', err.message)
-          setIncident(null)
-          setLoading(false)
-        })
-    } else {
-      // Raw alert: fetch from wazuh-alerts-*
-      api.getDocument('wazuh-alerts-*', id)
-        .then(doc => {
-          setIncident(doc)
-          if (doc) return api.search('wazuh-alerts-*', incidentTimelineQuery(doc))
-          return { hits: { hits: [] } }
-        })
-        .then(tl => { setTimeline(tl.hits?.hits || []); setLoading(false) })
-        .catch(e => { console.error(e); setLoading(false) })
-    }
+        } else {
+          // Not a DSIEM alarm — fetch from wazuh-alerts-*
+          return api.getDocument('wazuh-alerts-*', id)
+            .then(rawDoc => {
+              setIncident(rawDoc)
+              if (rawDoc) return api.search('wazuh-alerts-*', incidentTimelineQuery(rawDoc))
+              return { hits: { hits: [] } }
+            })
+            .then(tl => { setTimeline(tl?.hits?.hits || []); setLoading(false) })
+        }
+      })
+      .catch(e => { console.error('Incident fetch failed:', e); setLoading(false) })
   }, [id])
 
   // Fetch related DSIEM alarms (sharing same entities within 7 days)
@@ -174,7 +166,7 @@ export default function IncidentDetail() {
     entities = extractEntities(s)
   }
 
-  const displayTitle = isDsiemAlarm ? s.name : s.rule?.description
+  const displayTitle = isDsiemAlarm ? (s.title || s.name) : s.rule?.description
   const displaySeverity = isDsiemAlarm ? mapRiskToLevel(s.risk) : s.rule?.level
   const displayTime = isDsiemAlarm
     ? `${safeFormat(s.started_at, 'yyyy-MM-dd HH:mm')} → ${safeFormat(s.updated_at, 'HH:mm')}`
@@ -450,7 +442,7 @@ export default function IncidentDetail() {
                   <tr key={ri._id} className="clickable" onClick={() => navigate(`/incident/${rs.alarm_id}`)}>
                     <td><SeverityBadge level={mapRiskToLevel(rs.risk)} /></td>
                     <td style={{ fontFamily: 'monospace', fontSize: 11 }}>{rs.alarm_id}</td>
-                    <td style={{ fontWeight: 500 }}>{rs.name}</td>
+                    <td style={{ fontWeight: 500 }}>{rs.title || rs.name}</td>
                     <td>{rs.kingdom}</td>
                     <td><StatusPill incidentId={rs.alarm_id} currentStatus={rs.status || 'open'} /></td>
                     <td style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{safeDistance(rs.updated_at)}</td>

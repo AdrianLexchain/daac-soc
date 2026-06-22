@@ -1,0 +1,43 @@
+{
+  "directives": [
+    {
+      "name": "Suspicious Service or Policy Change",
+      "kingdom": "System Compromise",
+      "category": "Persistence",
+      "id": 10,
+      "priority": 3,
+      "rules": [
+        {
+          "name": "Service Startup Type Modified",
+          "type": "PluginRule",
+          "stage": 1,
+          "plugin_id": 5003,
+          "plugin_sid": [6],
+          "occurrence": 1,
+          "from": "ANY",
+          "to": "ANY",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 4,
+          "timeout": 0
+        },
+        {
+          "name": "Multiple Service Changes from Same Host",
+          "type": "PluginRule",
+          "stage": 2,
+          "plugin_id": 5003,
+          "plugin_sid": [6],
+          "occurrence": 3,
+          "from": ":1",
+          "to": "ANY",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 7,
+          "timeout": 3600
+        }
+      ]
+    }
+  ]
+}

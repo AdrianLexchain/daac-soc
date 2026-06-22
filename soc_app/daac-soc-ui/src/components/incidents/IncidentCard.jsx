@@ -35,7 +35,7 @@ export default function IncidentCard({ incident, status }) {
     <tr className="clickable" onClick={() => navigate(`/incident/${s.alarm_id || incident._id}`)}>
       <td><SeverityBadge level={mapRiskToLevel(s.risk)} /></td>
       <td>
-        <div style={{ fontWeight: 600 }}>{s.name}</div>
+        <div style={{ fontWeight: 600 }}>{s.title || s.name}</div>
         <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{s.kingdom} / {s.category}</div>
       </td>
       <td>

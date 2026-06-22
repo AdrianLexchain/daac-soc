@@ -1,0 +1,43 @@
+{
+  "directives": [
+    {
+      "name": "Abnormal Traffic Volume",
+      "kingdom": "Reconnaissance & Probing",
+      "category": "Data Exfiltration",
+      "id": 11,
+      "priority": 3,
+      "rules": [
+        {
+          "name": "High Traffic Anomaly Detected",
+          "type": "PluginRule",
+          "stage": 1,
+          "plugin_id": 5001,
+          "plugin_sid": [7],
+          "occurrence": 1,
+          "from": "ANY",
+          "to": "ANY",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 4,
+          "timeout": 0
+        },
+        {
+          "name": "Sustained High Traffic from Same Host",
+          "type": "PluginRule",
+          "stage": 2,
+          "plugin_id": 5001,
+          "plugin_sid": [7],
+          "occurrence": 3,
+          "from": ":1",
+          "to": "ANY",
+          "port_from": "ANY",
+          "port_to": "ANY",
+          "protocol": "any",
+          "reliability": 7,
+          "timeout": 600
+        }
+      ]
+    }
+  ]
+}
